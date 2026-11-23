@@ -22,6 +22,7 @@ pipeline {
                 sh '''
                     java --version
                     git --version
+                    docker version
                 '''
             }
         }
@@ -59,7 +60,9 @@ pipeline {
         )]) {
             sh '''
                 set +x
-                export DOCKER_CONFIG="$(mktemp -d)"exit
+                DOCKER_CONFIG="$(mktemp -d)"
+                export DOCKER_CONFIG
+                trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 
                 trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 
