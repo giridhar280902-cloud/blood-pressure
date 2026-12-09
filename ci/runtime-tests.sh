@@ -9,7 +9,10 @@ zvol=''
 cleanup() {
     if [ -n "$cid" ]; then docker rm -f "$cid" >/dev/null 2>&1 || true; fi
     if [ -n "$pf" ]; then kill "$pf" 2>/dev/null || true; fi
-    if [ -n "$app" ]; then docker rm -f "$app" >/dev/null 2>&1 || true; fi
+    if [ -n "$app" ]; then
+        docker logs "$app" > reports/runtime-app.log 2>&1 || true
+        docker rm -f "$app" >/dev/null 2>&1 || true
+    fi
     if [ -n "$zvol" ]; then docker volume rm "$zvol" >/dev/null 2>&1 || true; fi
     if [ -n "$network" ]; then docker network rm "$network" >/dev/null 2>&1 || true; fi
 }
@@ -17,11 +20,16 @@ trap cleanup EXIT
 case "$1" in
     lab)
         network=$(docker network create "bp-lab-check-${BUILD_NUMBER}")
-        app=$(docker run -d --network "$network" --network-alias candidate "$IMAGE_REPO:$IMAGE_TAG")
+        app=$(docker run -d --network "$network" --network-alias candidate \
+            -e SERVER_PORT=8080 -e SERVER_ADDRESS=0.0.0.0 "$IMAGE_REPO:$IMAGE_TAG")
         net="$network"
         url=http://candidate:8080
         # Verify health using a disposable curl container on the isolated network.
-        docker run --rm --network "$net" curlimages/curl:latest --fail --silent --show-error --retry 20 --retry-delay 2 --retry-connrefused --max-time 10 "$url/actuator/health"
+        if ! docker run --rm --network "$net" curlimages/curl:latest --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused --max-time 10 "$url/actuator/health"; then
+            docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}}' "$app" || true
+            docker logs "$app" 2>&1 || true
+            exit 7
+        fi
         ;;
     preview)
         kubectl port-forward --address 127.0.0.1 svc/bp-preview 18083:80 -n "$NAMESPACE" > preview-forward.log 2>&1 &
