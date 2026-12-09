@@ -9,7 +9,9 @@ pipeline {
     }
     parameters {
         string(name: 'SOURCE_BRANCH', defaultValue: 'feature/ci-quality-checks', description: 'Branch to build')
-        booleanParam(name: 'LAB_ONLY', defaultValue: true, description: 'Test candidate in isolated Docker network; never publish or promote')
+        choice(name: 'TARGET_PLATFORM', choices: ['linux/arm64', 'linux/amd64'], description: 'Platform for candidate image; match local Kubernetes node for a release')
+        booleanParam(name: 'AZURE_ROUTING_DEMO', defaultValue: false, description: 'Lab only: switch and restore existing Azure service selectors, without deploying the candidate')
+        booleanParam(name: 'LAB_ONLY', defaultValue: true, description: 'Test candidate locally; never publish or promote candidate')
     }
     environment {
         NAMESPACE = 'bp-demo'
@@ -64,7 +66,7 @@ pipeline {
             }
         }
         stage('Build Docker Image') {
-            steps { sh 'docker build --pull -t "$IMAGE_REPO:$IMAGE_TAG" .' }
+            steps { sh 'docker build --pull --platform "$TARGET_PLATFORM" -t "$IMAGE_REPO:$IMAGE_TAG" .' }
         }
         stage('Container Scan') {
             steps {
@@ -87,7 +89,29 @@ pipeline {
         }
         stage('Isolated Lab Tests') {
             when { expression { params.LAB_ONLY } }
-            steps { sh 'sh ci/runtime-tests.sh lab' }
+            steps {
+                script {
+                    def rc = sh(script: 'sh ci/runtime-tests.sh lab', returnStatus: true)
+                    if (rc == 20) { unstable('ZAP warning-only findings require review') }
+                    else if (rc != 0) { error("Runtime test execution failed: ${rc}") }
+                }
+            }
+        }
+        stage('Azure Lab Routing Approval') {
+            when { expression { params.LAB_ONLY && params.AZURE_ROUTING_DEMO } }
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    input message: 'Demonstrate routing and rollback of existing restricted Azure lab deployments? No candidate release.', ok: 'Approve Lab Demonstration'
+                }
+            }
+        }
+        stage('Azure Lab Routing and Rollback') {
+            when { expression { params.LAB_ONLY && params.AZURE_ROUTING_DEMO } }
+            steps {
+                withCredentials([file(credentialsId: 'kubernetes-bp-azure-routing', variable: 'KUBECONFIG')]) {
+                    sh 'sh ci/azure-routing-demo.sh'
+                }
+            }
         }
         stage('Push Docker Image') {
             when { expression { !params.LAB_ONLY } }
@@ -195,7 +219,7 @@ pipeline {
             junit testResults: 'reports/playwright/junit.xml', allowEmptyResults: true
         }
         success { echo 'Configured pipeline gates passed' }
-        unstable { echo 'Lab results only; security findings unresolved; no production promotion' }
+        unstable { echo 'Lab results only; unresolved security findings; no candidate release' }
         failure { echo 'Pipeline failed; inspect reports and deployment state' }
         aborted { echo 'Pipeline aborted; verify the live selector before continuing' }
     }
