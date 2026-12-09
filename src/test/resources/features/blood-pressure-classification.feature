@@ -1,4 +1,4 @@
-Feature: Blood pressure classification
+Feature: Blood Pressure Classification
 
   Scenario: High starts at a systolic reading of 140
     Given a blood pressure reading of 140 over 80
