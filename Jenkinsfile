@@ -9,7 +9,7 @@ pipeline {
     }
     parameters {
         string(name: 'SOURCE_BRANCH', defaultValue: 'feature/ci-quality-checks', description: 'Branch to build')
-        booleanParam(name: 'LAB_ONLY', defaultValue: false, description: 'Test candidate in isolated Docker network; never publish or promote')
+        booleanParam(name: 'LAB_ONLY', defaultValue: true, description: 'Test candidate in isolated Docker network; never publish or promote')
     }
     environment {
         NAMESPACE = 'bp-demo'
