@@ -1,131 +1,494 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f4f8f6">
-    <meta name="description" content="Enter your blood pressure reading to see a simple visual guide to its range.">
-    <title>Pressure Point — Blood pressure checker</title>
-    <link rel="stylesheet" th:href="@{/styles.css}">
-  </head>
-  <body>
-    <main class="page">
-      <a class="brand" th:href="@{/}" aria-label="Pressure Point home">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf5f2">
+  <meta name="description" content="A simple visual blood pressure classification calculator.">
+  <title>Pressure Point | Blood Pressure Calculator</title>
+  <link rel="stylesheet" href="/styles.css" th:href="@{/styles.css}">
+</head>
+<body>
+
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+
+  <main class="page">
+
+    <nav class="topbar" aria-label="Main navigation">
+      <a class="brand" href="/" th:href="@{/}" aria-label="Pressure Point home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
-            <path d="M3 12h4l2.1-5.5L13 18l2.2-6H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 12h4l2.1-5.5L13 18l2.2-6H21"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
           </svg>
         </span>
-        Pressure Point
+        <span>
+          Pressure<span class="brand-accent">Point</span>
+          <small>READING GUIDE</small>
+        </span>
       </a>
 
-      <header class="hero">
-        <p class="eyebrow">A quick reading guide</p>
-        <h1>Know your numbers.</h1>
-        <p class="hero-copy">Enter your Demo blood pressure to see where your reading sits on a simple visual range.</p>
-      </header>
+      <span class="top-label">
+        <span class="top-dot" aria-hidden="true"></span>
+        Educational calculator
+      </span>
+    </nav>
 
-      <section class="layout" aria-label="Blood pressure checker">
-        <form class="card input-card" method="post" th:action="@{/}">
-          <h2>Your reading</h2>
-          <p class="card-intro">Enter the two numbers from your monitor.</p>
+    <header class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">
+          <span></span> UNDERSTAND YOUR READING
+        </p>
 
-          <div class="field">
-            <label for="systolic">Systolic pressure <span>(top number)</span></label>
-            <div class="input-wrap">
-              <input id="systolic" name="systolic" type="number" inputmode="numeric" min="40" max="300" step="1" placeholder="e.g. 118" required aria-describedby="systolic-hint systolic-error" th:value="${systolicInput}" th:attr="aria-invalid=${errors != null and errors.containsKey('systolic')}">
-              <span class="unit">mmHg</span>
-            </div>
-            <p class="hint" id="systolic-hint">Usually the larger number.</p>
-            <p class="error" id="systolic-error" th:if="${errors != null and errors.containsKey('systolic')}" th:text="${errors['systolic']}"></p>
+        <h1>
+          Know your numbers.<br>
+          <em>See the bigger picture.</em>
+        </h1>
+
+        <p class="hero-copy">
+          Enter a blood pressure reading to explore its classification,
+          visual range and estimated mean arterial pressure.
+        </p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 280 150" fill="none">
+          <circle cx="140" cy="75" r="68"
+                  stroke="currentColor" stroke-opacity=".12"/>
+          <circle cx="140" cy="75" r="52"
+                  stroke="currentColor" stroke-opacity=".18"/>
+          <circle cx="140" cy="75" r="36"
+                  stroke="currentColor" stroke-opacity=".22"/>
+
+          <path d="M8 75h62l12-17 14 33 20-67 23 105 20-54h113"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+          <circle cx="272" cy="75" r="4" fill="currentColor"/>
+        </svg>
+
+        <span>01 / BLOOD PRESSURE</span>
+      </div>
+    </header>
+
+    <section class="layout"
+             id="calculator"
+             aria-label="Blood pressure checker">
+
+      <!-- Input section -->
+      <form class="card input-card"
+            method="post"
+            action="/"
+            th:action="@{/}">
+
+        <div class="section-kicker">
+          <span class="step">01</span> INPUT
+        </div>
+
+        <h2>Your reading</h2>
+
+        <p class="card-intro">
+          Use the two whole numbers from your monitor.
+        </p>
+
+        <!-- Systolic input -->
+        <div class="field">
+
+          <label for="systolic">
+            Systolic pressure
+            <span>Top number</span>
+          </label>
+
+          <div class="input-wrap">
+
+            <input id="systolic"
+                   name="systolic"
+                   type="number"
+                   inputmode="numeric"
+                   min="70"
+                   max="190"
+                   step="1"
+                   placeholder="118"
+                   required
+                   aria-describedby="systolic-hint"
+                   th:value="${systolicInput}"
+                   th:attr="aria-invalid=${errors != null and errors.containsKey('systolic')},
+                   aria-describedby=${errors != null and errors.containsKey('systolic') ? 'systolic-hint systolic-error' : 'systolic-hint'}">
+
+            <span class="unit">mmHg</span>
+
           </div>
 
-          <div class="field">
-            <label for="diastolic">Diastolic pressure <span>(bottom number)</span></label>
-            <div class="input-wrap">
-              <input id="diastolic" name="diastolic" type="number" inputmode="numeric" min="20" max="200" step="1" placeholder="e.g. 76" required aria-describedby="diastolic-hint diastolic-error" th:value="${diastolicInput}" th:attr="aria-invalid=${errors != null and errors.containsKey('diastolic')}">
-              <span class="unit">mmHg</span>
-            </div>
-            <p class="hint" id="diastolic-hint">Usually the smaller number.</p>
-            <p class="error" id="diastolic-error" th:if="${errors != null and errors.containsKey('diastolic')}" th:text="${errors['diastolic']}"></p>
-          </div>
-
-          <button class="submit" type="submit">Check my reading</button>
-          <p class="privacy-note">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3 5 6v5c0 4.7 3 8.2 7 10 4-1.8 7-5.3 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            Your numbers are only used to calculate this result and are not saved.
+          <p class="hint" id="systolic-hint">
+            Accepted range: 70–190 mmHg
           </p>
-        </form>
 
-        <section class="card result-card" aria-labelledby="result-title">
-          <div class="result-heading">
-            <h2 id="result-title">Your result</h2>
-            <span class="status" th:classappend="${statusClass}" th:if="${result != null}" th:text="${result.overallCategory().label()}">Waiting for reading</span>
-            <span class="status" th:unless="${result != null}">Waiting for reading</span>
+          <p class="error"
+             id="systolic-error"
+             role="alert"
+             th:if="${errors != null and errors.containsKey('systolic')}"
+             th:text="${errors['systolic']}">
+          </p>
+
+        </div>
+
+        <!-- Diastolic input -->
+        <div class="field">
+
+          <label for="diastolic">
+            Diastolic pressure
+            <span>Bottom number</span>
+          </label>
+
+          <div class="input-wrap">
+
+            <input id="diastolic"
+                   name="diastolic"
+                   type="number"
+                   inputmode="numeric"
+                   min="40"
+                   max="100"
+                   step="1"
+                   placeholder="76"
+                   required
+                   aria-describedby="diastolic-hint"
+                   th:value="${diastolicInput}"
+                   th:attr="aria-invalid=${errors != null and errors.containsKey('diastolic')},
+                   aria-describedby=${errors != null and errors.containsKey('diastolic') ? 'diastolic-hint diastolic-error' : 'diastolic-hint'}">
+
+            <span class="unit">mmHg</span>
+
           </div>
 
-          <div class="empty-reading" th:if="${result == null}">
-            <strong>Your visual guide demo will appear here.</strong>
-            Add both numbers to see how they compare with typical adult ranges.
+          <p class="hint" id="diastolic-hint">
+            Accepted range: 40–100 mmHg
+          </p>
+
+          <p class="error"
+             id="diastolic-error"
+             role="alert"
+             th:if="${errors != null and errors.containsKey('diastolic')}"
+             th:text="${errors['diastolic']}">
+          </p>
+
+        </div>
+
+        <p class="input-note">
+          The systolic value must be greater than the diastolic value.
+        </p>
+
+        <button class="submit" type="submit">
+
+          Check my reading
+
+          <svg viewBox="0 0 24 24"
+               fill="none"
+               aria-hidden="true">
+
+            <path d="M5 12h14m-6-6 6 6-6 6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+
+          </svg>
+
+        </button>
+
+        <a class="reset" href="/" th:href="@{/}">
+          Clear reading
+        </a>
+
+      </form>
+
+      <!-- Result section -->
+      <section class="card result-card"
+               aria-labelledby="result-title">
+
+        <div class="section-kicker">
+          <span class="step">02</span> ANALYSIS
+        </div>
+
+        <div class="result-heading">
+
+          <h2 id="result-title">Your result</h2>
+
+          <span class="status"
+                id="classification"
+                th:classappend="${statusClass}"
+                th:if="${result != null}"
+                th:text="${result.overallCategory().label()}">
+            Pre-High
+          </span>
+
+          <span class="status waiting"
+                th:unless="${result != null}">
+            Awaiting input
+          </span>
+
+        </div>
+
+        <!-- Empty result -->
+        <div class="empty-reading"
+             th:if="${result == null}">
+
+          <div class="empty-icon" aria-hidden="true">
+
+            <svg viewBox="0 0 64 64" fill="none">
+
+              <rect x="9" y="9" width="46" height="46"
+                    rx="13" stroke="currentColor" stroke-width="2"/>
+
+              <path d="M16 33h9l5-12 8 24 5-12h5"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"/>
+
+            </svg>
+
           </div>
 
-          <div th:if="${result != null}">
+          <h3>Your reading starts here.</h3>
+
+          <p>
+            Enter both values and check your reading to see your
+            classification and visual range guide.
+          </p>
+
+          <div class="empty-preview" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <div class="empty-meta">
+            CLASSIFICATION <span>·</span>
+            RANGE GUIDE <span>·</span>
+            ESTIMATED MAP
+          </div>
+
+        </div>
+
+        <!-- Calculated result -->
+        <div class="result-content"
+             th:if="${result != null}">
+
+          <div class="reading-summary">
+
             <div class="reading-values">
-              <strong><span th:text="${result.systolic()}">118</span>/<span th:text="${result.diastolic()}">76</span></strong>
-              <span>mmHg</span>
+
+              <span class="metric-label">BLOOD PRESSURE</span>
+
+              <strong>
+                <span th:text="${result.systolic()}">120</span><span class="slash">/</span><span th:text="${result.diastolic()}">80</span>
+              </strong>
+
+              <span class="reading-unit">mmHg</span>
+
             </div>
 
-            <div class="range-row">
-              <div class="range-label">
-                <strong>Systolic <span>(top)</span></strong>
-                <span th:text="${result.systolicCategory().label()}">Normal</span>
-              </div>
-              <div class="bar systolic-range" role="img" th:attr="aria-label=${result.systolicCategory().label() + ' systolic pressure, ' + result.systolic() + ' mmHg'}">
-                <span class="bar-low"></span>
-                <span class="bar-normal"></span>
-                <span class="bar-elevated"></span>
-                <span class="bar-high"></span>
-                <span class="marker" th:style="|left: ${systolicPosition}%;|"></span>
-              </div>
-              <div class="scale systolic-scale" aria-hidden="true">
-                <span class="start">60</span><span style="left: 21.43%">90</span><span style="left: 42.86%">120</span><span style="left: 50%">130</span><span class="end">200+</span>
-              </div>
+            <!-- Mean Arterial Pressure feature -->
+            <div class="map-result" id="map-result">
+
+              <span class="metric-label">ESTIMATED MAP</span>
+
+              <strong id="map-value"
+                      th:text="${#numbers.formatDecimal(result.meanArterialPressure(), 1, 1)}">
+                93.3
+              </strong>
+
+              <span class="reading-unit">
+                mmHg · Mean arterial pressure
+              </span>
+
             </div>
 
-            <div class="range-row">
-              <div class="range-label">
-                <strong>Diastolic <span>(bottom)</span></strong>
-                <span th:text="${result.diastolicCategory().label()}">Normal</span>
-              </div>
-              <div class="bar diastolic-range" role="img" th:attr="aria-label=${result.diastolicCategory().label() + ' diastolic pressure, ' + result.diastolic() + ' mmHg'}">
-                <span class="bar-low"></span>
-                <span class="bar-normal"></span>
-                <span class="bar-elevated"></span>
-                <span class="bar-high"></span>
-                <span class="marker" th:style="|left: ${diastolicPosition}%;|"></span>
-              </div>
-              <div class="scale diastolic-scale" aria-hidden="true">
-                <span class="start">40</span><span style="left: 25%">60</span><span style="left: 50%">80</span><span class="end">120+</span>
-              </div>
-            </div>
-
-            <div class="legend" aria-label="Range bar key">
-              <span class="legend-item"><span class="legend-dot low"></span>Low</span>
-              <span class="legend-item"><span class="legend-dot normal"></span>Normal</span>
-              <span class="legend-item"><span class="legend-dot elevated"></span>Elevated</span>
-              <span class="legend-item"><span class="legend-dot high"></span>High</span>
-            </div>
-
-            <p class="result-message" th:classappend="${result.urgent()} ? ' urgent' : ''" th:text="${result.message()}"></p>
           </div>
-        </section>
+
+          <!-- Systolic visual range -->
+          <div class="range-row">
+
+            <div class="range-label">
+
+              <strong>
+                Systolic <span>(top)</span>
+              </strong>
+
+              <span th:text="${result.systolicCategory().label()}">
+                Pre-High
+              </span>
+
+            </div>
+
+            <div class="bar systolic-range"
+                 role="img"
+                 th:attr="aria-label=${result.systolicCategory().label() + ' systolic pressure, ' + result.systolic() + ' mmHg'}">
+
+              <span class="bar-low"></span>
+              <span class="bar-normal"></span>
+              <span class="bar-elevated"></span>
+              <span class="bar-high"></span>
+
+              <span class="marker"
+                    th:style="|left: ${systolicPosition}%;|">
+              </span>
+
+            </div>
+
+            <div class="scale systolic-scale"
+                 aria-hidden="true">
+
+              <span class="start">60</span>
+              <span style="left: 21.428571%">90</span>
+              <span style="left: 42.857143%">120</span>
+              <span style="left: 57.142857%">140</span>
+              <span class="end">200</span>
+
+            </div>
+
+          </div>
+
+          <!-- Diastolic visual range -->
+          <div class="range-row">
+
+            <div class="range-label">
+
+              <strong>
+                Diastolic <span>(bottom)</span>
+              </strong>
+
+              <span th:text="${result.diastolicCategory().label()}">
+                Pre-High
+              </span>
+
+            </div>
+
+            <div class="bar diastolic-range"
+                 role="img"
+                 th:attr="aria-label=${result.diastolicCategory().label() + ' diastolic pressure, ' + result.diastolic() + ' mmHg'}">
+
+              <span class="bar-low"></span>
+              <span class="bar-normal"></span>
+              <span class="bar-elevated"></span>
+              <span class="bar-high"></span>
+
+              <span class="marker"
+                    th:style="|left: ${diastolicPosition}%;|">
+              </span>
+
+            </div>
+
+            <div class="scale diastolic-scale"
+                 aria-hidden="true">
+
+              <span class="start">40</span>
+              <span style="left: 25%">60</span>
+              <span style="left: 50%">80</span>
+              <span style="left: 62.5%">90</span>
+              <span class="end">120</span>
+
+            </div>
+
+          </div>
+
+          <!-- Classification legend -->
+          <div class="legend" aria-label="Range bar key">
+
+            <span class="legend-item">
+              <span class="legend-dot low"></span>
+              Low
+            </span>
+
+            <span class="legend-item">
+              <span class="legend-dot normal"></span>
+              Ideal
+            </span>
+
+            <span class="legend-item">
+              <span class="legend-dot elevated"></span>
+              Pre-High
+            </span>
+
+            <span class="legend-item">
+              <span class="legend-dot high"></span>
+              High
+            </span>
+
+          </div>
+
+          <!-- Advisory message -->
+          <p class="result-message"
+             th:classappend="${result.urgent()} ? ' urgent' : ''"
+             th:text="${result.message()}">
+          </p>
+
+        </div>
+
       </section>
 
-      <p class="disclaimer">This tool is for general information only, not a diagnosis. Blood pressure can vary; follow your healthcare professional’s advice and consider your individual circumstances.</p>
-      <footer>Take a moment. Sit quietly before measuring for a more reliable reading.</footer>
-    </main>
-  </body>
+    </section>
+
+    <!-- Educational information -->
+    <section class="guide"
+             aria-label="Understanding your reading">
+
+      <article>
+
+        <span class="guide-number">01</span>
+
+        <div>
+          <h3>Systolic</h3>
+          <p>Pressure when the heart beats.</p>
+        </div>
+
+      </article>
+
+      <article>
+
+        <span class="guide-number">02</span>
+
+        <div>
+          <h3>Diastolic</h3>
+          <p>Pressure between heartbeats.</p>
+        </div>
+
+      </article>
+
+      <article>
+
+        <span class="guide-number">03</span>
+
+        <div>
+          <h3>Estimated MAP</h3>
+          <p>An estimate calculated from both readings.</p>
+        </div>
+
+      </article>
+
+    </section>
+
+    <footer>
+
+      <p class="disclaimer">
+        <strong>For educational use only.</strong>
+        The categories and input limits follow the coursework
+        specification, not clinical diagnostic guidelines.
+        This calculator is not a diagnosis or a substitute
+        for professional medical advice.
+      </p>
+
+      <span class="footer-brand">PRESSURE POINT</span>
+
+    </footer>
+
+  </main>
+
+</body>
 </html>

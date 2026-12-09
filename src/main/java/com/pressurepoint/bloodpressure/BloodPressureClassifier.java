@@ -7,8 +7,8 @@ public final class BloodPressureClassifier {
 
     public enum Category {
         LOW("Low", "low"),
-        NORMAL("Normal", "normal"),
-        ELEVATED("Elevated", "elevated"),
+        NORMAL("Ideal", "normal"),
+        ELEVATED("Pre-High", "elevated"),
         HIGH("High", "high"),
         MIXED("Mixed reading", "mixed");
 
@@ -37,6 +37,9 @@ public final class BloodPressureClassifier {
             Category overallCategory,
             boolean urgent,
             String message) {
+        public double meanArterialPressure() {
+            return (systolic + 2.0 * diastolic) / 3.0;
+        }
     }
 
     public static Result classify(int systolic, int diastolic) {

@@ -46,6 +46,7 @@ class BloodPressureClassifierTest {
 
     @Test
     void classifiesIndividualReadingsCorrectly() {
+
         Result result =
                 BloodPressureClassifier.classify(118, 80);
 
@@ -56,6 +57,7 @@ class BloodPressureClassifierTest {
 
     @Test
     void reportsUrgentVeryHighReading() {
+
         Result result =
                 BloodPressureClassifier.classify(180, 100);
 
@@ -65,6 +67,7 @@ class BloodPressureClassifierTest {
 
     @Test
     void normalReadingIsNotUrgent() {
+
         Result result =
                 BloodPressureClassifier.classify(118, 76);
 
@@ -73,6 +76,7 @@ class BloodPressureClassifierTest {
 
     @Test
     void preservesOriginalReading() {
+
         Result result =
                 BloodPressureClassifier.classify(118, 76);
 
@@ -82,7 +86,42 @@ class BloodPressureClassifierTest {
 
     @Test
     void returnsCategoryLabels() {
-        assertEquals("Normal", Category.NORMAL.label());
+
+        assertEquals("Low", Category.LOW.label());
+        assertEquals("Ideal", Category.NORMAL.label());
+        assertEquals("Pre-High", Category.ELEVATED.label());
+        assertEquals("High", Category.HIGH.label());
+    }
+
+    @Test
+    void returnsCategoryCssClasses() {
+
+        assertEquals("low", Category.LOW.cssClass());
         assertEquals("normal", Category.NORMAL.cssClass());
+        assertEquals("elevated", Category.ELEVATED.cssClass());
+        assertEquals("high", Category.HIGH.cssClass());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "120, 80, 93.3333",
+        "118, 76, 90.0",
+        "90, 60, 70.0",
+        "150, 90, 110.0",
+        "190, 100, 130.0",
+        "70, 40, 50.0"
+    })
+    void calculatesMeanArterialPressure(
+            int systolic,
+            int diastolic,
+            double expected) {
+
+        Result result =
+                BloodPressureClassifier.classify(systolic, diastolic);
+
+        assertEquals(
+                expected,
+                result.meanArterialPressure(),
+                0.0001);
     }
 }
