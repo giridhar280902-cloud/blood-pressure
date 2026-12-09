@@ -55,13 +55,17 @@ pipeline {
 
         stage('Maven Build and Test') {
             steps {
-                sh 'mvn --batch-mode clean package'
+                sh 'mvn --batch-mode clean verify'
             }
 
             post {
                 always {
                     junit testResults: 'target/surefire-reports/*.xml'
                 }
+                archiveArtifacts(
+                    artifacts: 'target/site/jacoco/**/*',
+                    allowEmptyArchive: true
+                )
             }
         }
 

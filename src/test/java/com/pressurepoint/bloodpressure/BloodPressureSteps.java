@@ -3,6 +3,7 @@ package com.pressurepoint.bloodpressure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.pressurepoint.bloodpressure.BloodPressureClassifier.Category;
+
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -29,9 +30,12 @@ public class BloodPressureSteps {
     @Then("the category should be {string}")
     public void checkCategory(String label) {
         Category expected = switch (label) {
-            case "High Blood Pressure" -> Category.HIGH;
+            case "Low Blood Pressure" -> Category.LOW;
+            case "Ideal Blood Pressure" -> Category.NORMAL;
             case "Pre-High Blood Pressure" -> Category.ELEVATED;
-            default -> throw new IllegalArgumentException("Unknown category: " + label);
+            case "High Blood Pressure" -> Category.HIGH;
+            default -> throw new IllegalArgumentException(
+                    "Unknown category: " + label);
         };
 
         assertEquals(expected, actualCategory);
