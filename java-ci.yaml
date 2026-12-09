@@ -1,0 +1,13 @@
+
+Name: Java CI/CD Pipeline
+branches:
+  - main
+  - develop
+java:
+  version: 11
+  build_tool: maven
+  test_framework: junit
+  code_quality_tool: sonar
+  deployment:
+    environment: production
+    strategy: blue-green

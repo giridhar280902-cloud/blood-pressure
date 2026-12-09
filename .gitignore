@@ -2,3 +2,30 @@ target/
 .DS_Store
 .vscode/
 .env
+# Generated files
+target/
+.sonar/
+reports/
+
+# Playwright
+e2e/node_modules/
+e2e/playwright-report/
+e2e/test-results/
+e2e/reports/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+
+# macOS
+.DS_Store
